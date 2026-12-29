@@ -32,11 +32,11 @@ def fetch_fx_rates(cfg_fx: Dict) -> Optional[Dict]:
     symbols = ",".join((cfg_fx or {}).get("symbols", ["SEK","EUR","USD","GBP"]))
     try:
         if provider == "exchangerate_host":
-            url = "https://api.exchangerate.host/latest"
+            url = "https://allratestoday.com/api/compat/exchangerate-host/latest"
             r = httpx.get(url, params={"base": "EUR", "symbols": symbols}, timeout=20)
             r.raise_for_status()
             data = r.json()
-            out = {"base": "EUR", "rates": data.get("rates", {}), "fetched_at": time.time()}
+            out = {"base": "EUR", "rates": {"EUR": 1.0, **data.get("rates", {})}, "fetched_at": time.time()}
             _save_fx_cache(out)
             return out
     except Exception as e:
